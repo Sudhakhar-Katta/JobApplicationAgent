@@ -65,6 +65,15 @@ Open:
 http://localhost:5173
 ```
 
+By default the frontend calls `http://localhost:8000/api`. Override it with `VITE_API_BASE_URL` when the backend is on a different host or port.
+
+## Tests
+
+```powershell
+py -m pytest
+npm run build
+```
+
 ## Workflow
 
 1. Start Ollama.

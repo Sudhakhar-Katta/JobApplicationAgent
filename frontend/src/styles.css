@@ -79,6 +79,22 @@ button:disabled {
   opacity: 0.6;
 }
 
+button.primary {
+  border-color: #0f6b76;
+  background: #0f6b76;
+  color: #ffffff;
+}
+
+.linkButton {
+  min-height: 0;
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  color: #0f6b76;
+  padding: 0;
+  text-decoration: underline;
+}
+
 .content {
   padding: 26px;
   min-width: 0;
@@ -131,6 +147,15 @@ h2 {
 .message {
   margin: 12px 0;
   color: #37546b;
+}
+
+.errorBanner {
+  margin: 12px 0;
+  border: 1px solid #f0b9aa;
+  border-radius: 7px;
+  background: #fff0eb;
+  color: #8c3d21;
+  padding: 10px 12px;
 }
 
 .formGrid,
@@ -244,6 +269,13 @@ a {
   color: #725100;
 }
 
+.statusCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .queue {
   display: grid;
   gap: 14px;
@@ -254,6 +286,14 @@ a {
   border-radius: 8px;
   background: #ffffff;
   padding: 16px;
+}
+
+.jobCard.clickable {
+  cursor: pointer;
+}
+
+.jobCard.clickable:hover {
+  border-color: #8fb6bc;
 }
 
 .cardTop {
@@ -269,6 +309,23 @@ a {
 
 .cardTop span {
   color: #60717d;
+}
+
+.cardActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.skipBlock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  color: #8c3d21;
 }
 
 .miniGrid {

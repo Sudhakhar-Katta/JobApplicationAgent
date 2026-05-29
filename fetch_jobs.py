@@ -27,11 +27,11 @@ RAW_URL = "https://raw.githubusercontent.com/{repo}/{branch}/.github/scripts/lis
 # Sponsorship values that block applicants who need visa sponsorship.
 BLOCKS_SPONSORSHIP = {"U.S. Citizenship is Required", "Does Not Offer Sponsorship"}
 
-# host substring -> (ats label, deterministically auto-fillable?)
+# host substring -> (ats label, currently supported by the local filler?)
 ATS_RULES = [
     ("greenhouse.io",      ("greenhouse", True)),
-    ("ashbyhq.com",        ("ashby",      True)),
-    ("lever.co",           ("lever",      True)),
+    ("ashbyhq.com",        ("ashby",      False)),
+    ("lever.co",           ("lever",      False)),
     ("myworkdayjobs.com",  ("workday",    False)),
     ("icims.com",          ("icims",      False)),
     ("rippling.com",       ("rippling",   False)),

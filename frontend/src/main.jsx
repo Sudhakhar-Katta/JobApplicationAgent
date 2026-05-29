@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Briefcase, Check, FileText, RefreshCw, Settings, UploadCloud } from "lucide-react";
+import { Briefcase, Check, ExternalLink, FileText, RefreshCw, Settings, UploadCloud } from "lucide-react";
 import "./styles.css";
 
-const API = "http://localhost:8000/api";
+const API = (import.meta.env.VITE_API_BASE_URL || `${window.location.protocol}//${window.location.hostname}:8000/api`).replace(
+  /\/$/,
+  "",
+);
 
 async function api(path, options = {}) {
   const response = await fetch(`${API}${path}`, options);
@@ -38,6 +41,10 @@ const profileFields = [
 
 function StatusBadge({ status }) {
   return <span className={`badge ${status || "pending"}`}>{status || "pending"}</span>;
+}
+
+function isReviewableStatus(status) {
+  return ["filled", "review_required"].includes(status);
 }
 
 function UploadProfile() {
@@ -146,6 +153,7 @@ function JobsDashboard() {
   });
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [openingJobId, setOpeningJobId] = useState("");
 
   const load = async () => {
     const data = await api("/jobs");
@@ -200,6 +208,20 @@ function JobsDashboard() {
       setMessage(error.message);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const openReview = async (job) => {
+    if (job.ats !== "greenhouse" || !isReviewableStatus(job.status) || openingJobId) return;
+    setOpeningJobId(job.id);
+    setMessage("");
+    try {
+      const data = await api(`/review/${job.id}`, { method: "POST" });
+      setMessage(data.message || "Opened for review. No submit button was clicked.");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setOpeningJobId("");
     }
   };
 
@@ -282,8 +304,13 @@ function JobsDashboard() {
                 </td>
                 <td>{(job.locations || []).join(", ")}</td>
                 <td>{job.ats}</td>
-                <td>
+                <td className="statusCell">
                   <StatusBadge status={job.status} />
+                  {job.ats === "greenhouse" && isReviewableStatus(job.status) && (
+                    <button className="linkButton" onClick={() => openReview(job)} disabled={Boolean(openingJobId)}>
+                      <ExternalLink size={14} /> {openingJobId === job.id ? "Opening..." : "Review"}
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
@@ -294,9 +321,31 @@ function JobsDashboard() {
   );
 }
 
-function ReviewQueue() {
+function humanSkipReason(message = "") {
+  const text = message.trim();
+  const lower = text.toLowerCase();
+  if (lower.includes("captcha")) return "Captcha detected - can't be automated.";
+  if (lower.includes("human verification")) return "Human verification detected - can't be automated.";
+  if (lower.includes("login") || lower.includes("sign in") || lower.includes("log in")) {
+    return "Login required - can't be automated.";
+  }
+  if (lower.includes("missing required fields:")) {
+    return `Missing profile fields: ${text.replace(/.*missing required fields:/i, "").trim() || text}`;
+  }
+  if (lower.includes("no profile saved")) return "No profile saved.";
+  return text || "Skipped.";
+}
+
+function needsProfileFix(message = "") {
+  const lower = message.toLowerCase();
+  return lower.includes("missing required fields") || lower.includes("no profile saved");
+}
+
+function ReviewQueue({ onOpenProfile }) {
   const [applications, setApplications] = useState([]);
   const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [openingJobId, setOpeningJobId] = useState("");
 
   const load = async () => {
     const data = await api("/applications");
@@ -323,6 +372,21 @@ function ReviewQueue() {
     }
   };
 
+  const openReview = async (application) => {
+    if (!isReviewableStatus(application.status) || openingJobId) return;
+    setOpeningJobId(application.job_id);
+    setError("");
+    setMessage("");
+    try {
+      const data = await api(`/review/${application.job_id}`, { method: "POST" });
+      setMessage(data.message || "Opened for review. No submit button was clicked.");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setOpeningJobId("");
+    }
+  };
+
   return (
     <section className="panel">
       <div className="sectionHeader">
@@ -331,25 +395,59 @@ function ReviewQueue() {
           <RefreshCw size={16} /> Refresh
         </button>
       </div>
+      {error && <p className="errorBanner">{error}</p>}
       {message && <p className="message">{message}</p>}
       <div className="queue">
-        {applications.map((application) => (
-          <article key={application.id} className="jobCard">
+        {applications.map((application) => {
+          const canReview = isReviewableStatus(application.status);
+          const isOpening = openingJobId === application.job_id;
+          const skipText = application.status === "skipped" ? humanSkipReason(application.message || "") : "";
+          return (
+          <article
+            key={application.id}
+            className={`jobCard ${canReview ? "clickable" : ""}`}
+            onClick={(event) => {
+              if (!canReview || event.target.closest("button, textarea, input, a, label")) return;
+              openReview(application);
+            }}
+          >
             <div className="cardTop">
               <div>
                 <strong>{application.company}</strong>
                 <span>{application.title}</span>
               </div>
-              <StatusBadge status={application.status} />
+              <div className="cardActions">
+                <StatusBadge status={application.status} />
+                {canReview && (
+                  <button className="primary" onClick={() => openReview(application)} disabled={Boolean(openingJobId)}>
+                    <ExternalLink size={16} /> {isOpening ? "Opening..." : "Open & review"}
+                  </button>
+                )}
+              </div>
             </div>
-            <p>{application.message}</p>
-            <div className="miniGrid">
-              {Object.entries(application.filled_fields || {}).map(([field, value]) => (
-                <span key={field}>
-                  {field.replaceAll("_", " ")}: {value ? "ready" : "missing"}
-                </span>
-              ))}
-            </div>
+            {application.status === "skipped" ? (
+              <div className="skipBlock">
+                <strong>{skipText}</strong>
+                {needsProfileFix(application.message || "") && (
+                  <button className="linkButton" onClick={onOpenProfile}>
+                    Open Profile
+                  </button>
+                )}
+              </div>
+            ) : (
+              <>
+                <p>{application.message}</p>
+                {Object.keys(application.filled_fields || {}).length > 0 && (
+                  <div className="miniGrid">
+                    {Object.entries(application.filled_fields || {}).map(([field, value]) => (
+                      <span key={field}>
+                        {field.replaceAll("_", " ")}: {value ? "ready" : "missing"}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
             {Object.keys(application.drafted_answers || {}).length > 0 && (
               <div className="drafts">
                 {Object.entries(application.drafted_answers).map(([question, answer]) => (
@@ -381,7 +479,8 @@ function ReviewQueue() {
               </div>
             )}
           </article>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
@@ -487,7 +586,7 @@ function App() {
       <div className="content">
         {tab === "profile" && <UploadProfile />}
         {tab === "jobs" && <JobsDashboard />}
-        {tab === "review" && <ReviewQueue />}
+        {tab === "review" && <ReviewQueue onOpenProfile={() => setTab("profile")} />}
         {tab === "settings" && <SettingsPage />}
       </div>
     </main>

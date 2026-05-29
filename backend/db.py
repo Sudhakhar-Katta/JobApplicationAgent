@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 UPLOAD_DIR = DATA_DIR / "uploads"
 DB_PATH = DATA_DIR / "app.db"
+ANSWER_BANK_PATH = DATA_DIR / "answer_bank.json"
+QUESTION_FREQUENCY_PATH = ROOT / "question_frequency.json"
 
 
 def connect() -> sqlite3.Connection:
@@ -186,6 +188,19 @@ def get_jobs_by_ids(job_ids: list[str]) -> list[dict[str, Any]]:
     return [all_jobs[job_id] for job_id in job_ids if job_id in all_jobs]
 
 
+def get_job_by_id(job_id: str) -> dict[str, Any] | None:
+    init_db()
+    with connect() as conn:
+        row = conn.execute("select data, status, skip_reason from jobs where id = ?", [job_id]).fetchone()
+    if not row:
+        return None
+    job = _json_load(row["data"], {})
+    job["status"] = row["status"]
+    if row["skip_reason"]:
+        job["skip_reason"] = row["skip_reason"]
+    return job
+
+
 def update_job_status(job_id: str, status: str, reason: str | None = None) -> None:
     with connect() as conn:
         row = conn.execute("select data from jobs where id = ?", [job_id]).fetchone()
@@ -262,6 +277,29 @@ def list_applications() -> list[dict[str, Any]]:
     ]
 
 
+def get_latest_application_for_job(job_id: str) -> dict[str, Any] | None:
+    init_db()
+    with connect() as conn:
+        row = conn.execute(
+            "select * from applications where job_id = ? order by id desc limit 1",
+            [job_id],
+        ).fetchone()
+    if not row:
+        return None
+    return {
+        "id": row["id"],
+        "job_id": row["job_id"],
+        "company": row["company"],
+        "title": row["title"],
+        "status": row["status"],
+        "message": row["message"],
+        "filled_fields": _json_load(row["filled_fields"], {}),
+        "drafted_answers": _json_load(row["drafted_answers"], {}),
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+    }
+
+
 def update_application_drafts(app_id: int, drafts: dict[str, Any]) -> dict[str, Any] | None:
     with connect() as conn:
         row = conn.execute("select * from applications where id = ?", [app_id]).fetchone()
@@ -272,3 +310,35 @@ def update_application_drafts(app_id: int, drafts: dict[str, Any]) -> dict[str, 
             [json.dumps(drafts), app_id],
         )
     return next((app for app in list_applications() if app["id"] == app_id), None)
+
+
+def get_answers() -> dict[str, str]:
+    DATA_DIR.mkdir(exist_ok=True)
+    if not ANSWER_BANK_PATH.exists():
+        return {}
+    data = _json_load(ANSWER_BANK_PATH.read_text(encoding="utf-8-sig"), {})
+    if not isinstance(data, dict):
+        return {}
+    return {str(key): str(value) for key, value in data.items() if value not in (None, "")}
+
+
+def save_answers(answers: dict[str, Any]) -> dict[str, str]:
+    from backend.questions import normalize_question
+
+    DATA_DIR.mkdir(exist_ok=True)
+    normalized = {}
+    for key, value in answers.items():
+        question = normalize_question(str(key))
+        if question and value not in (None, ""):
+            normalized[question] = str(value)
+    ANSWER_BANK_PATH.write_text(json.dumps(normalized, indent=2) + "\n", encoding="utf-8")
+    return normalized
+
+
+def get_question_frequency() -> list[dict[str, Any]]:
+    if not QUESTION_FREQUENCY_PATH.exists():
+        return []
+    data = _json_load(QUESTION_FREQUENCY_PATH.read_text(encoding="utf-8-sig"), [])
+    if not isinstance(data, list):
+        raise ValueError("question_frequency.json must contain a list.")
+    return sorted(data, key=lambda item: (-(item.get("count") or 0), item.get("question") or ""))

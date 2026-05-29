@@ -14,6 +14,7 @@ from backend import db
 from backend.adapters.greenhouse import GreenhouseAdapter
 from backend.jobs import fetch_targets
 from backend.ollama_client import OllamaError, draft_answer, structure_profile
+from backend.questions import match_answer
 from backend.resume import extract_pdf_text, heuristic_profile
 
 
@@ -99,6 +100,26 @@ def list_jobs_endpoint() -> dict[str, Any]:
     return {"jobs": db.list_jobs()}
 
 
+@app.get("/api/questions/frequency")
+def question_frequency_endpoint() -> list[dict[str, Any]]:
+    try:
+        return db.get_question_frequency()
+    except ValueError as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to read question_frequency.json: {exc}") from exc
+
+
+@app.get("/api/answers")
+def get_answers_endpoint() -> dict[str, Any]:
+    return {"answers": db.get_answers()}
+
+
+@app.put("/api/answers")
+def put_answers_endpoint(answers: dict[str, Any]) -> dict[str, Any]:
+    if isinstance(answers.get("answers"), dict):
+        answers = answers["answers"]
+    return {"answers": db.save_answers(answers)}
+
+
 async def apply_job(job: dict[str, Any], app_id: int) -> None:
     db.update_application(app_id, status="running", message="Opening the application in a headful browser.")
     profile = db.get_profile()
@@ -115,8 +136,12 @@ async def apply_job(job: dict[str, Any], app_id: int) -> None:
     settings = db.get_settings()
     model = settings.get("ollama_model", "llama3.1")
     raw_resume_text = db.get_raw_resume_text()
+    answer_bank = db.get_answers()
 
     async def draft_for(question: str) -> str:
+        bank_match = match_answer(question, answer_bank, company=job.get("company") or "")
+        if bank_match:
+            return bank_match[1]
         return await draft_answer(
             model,
             profile=profile,
@@ -148,6 +173,28 @@ def run_apply(job: dict[str, Any], app_id: int) -> None:
     asyncio.run(apply_job(job, app_id))
 
 
+async def review_job(job_id: str) -> dict[str, Any]:
+    job = db.get_job_by_id(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found.")
+    if job.get("ats") != "greenhouse":
+        raise HTTPException(status_code=400, detail=f"Review is only supported for Greenhouse jobs; got {job.get('ats') or 'unknown'}.")
+
+    profile = db.get_profile()
+    if not profile:
+        raise HTTPException(status_code=400, detail="No profile saved.")
+
+    application = db.get_latest_application_for_job(job_id)
+    if not application or application.get("status") not in {"filled", "review_required"}:
+        raise HTTPException(status_code=400, detail="This job has not been filled yet.")
+
+    adapter = GreenhouseAdapter()
+    result = await adapter.open_for_review(job, profile, application.get("drafted_answers") or {})
+    if not result.get("ok"):
+        raise HTTPException(status_code=502, detail=result.get("message") or "Failed to open application.")
+    return result
+
+
 @app.post("/api/apply")
 def apply_endpoint(payload: ApplyRequest, background_tasks: BackgroundTasks) -> dict[str, Any]:
     jobs = db.get_jobs_by_ids(payload.job_ids)
@@ -159,6 +206,16 @@ def apply_endpoint(payload: ApplyRequest, background_tasks: BackgroundTasks) -> 
         app_ids.append(app_id)
         background_tasks.add_task(run_apply, job, app_id)
     return {"application_ids": app_ids, "message": "Application fill jobs queued. Poll /api/applications for progress."}
+
+
+@app.post("/api/review/{job_id}")
+async def review_endpoint(job_id: str) -> dict[str, Any]:
+    return await review_job(job_id)
+
+
+@app.post("/api/browser-sessions/close")
+def close_browser_sessions_endpoint() -> dict[str, Any]:
+    return {"closed": GreenhouseAdapter.close_live_sessions()}
 
 
 @app.get("/api/applications")
