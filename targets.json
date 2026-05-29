@@ -1,0 +1,220 @@
+[
+  {
+    "company": "Aquatic Capital",
+    "title": "Software Engineer Intern",
+    "locations": [
+      "Chicago, IL"
+    ],
+    "season": "Summer",
+    "sponsorship": "Other",
+    "url": "https://job-boards.greenhouse.io/embed/job_app?for=aquaticcapitalmanagement&jr_id=6a06fd77152f493123c4b595&token=8489233002",
+    "ats": "greenhouse",
+    "auto_fillable": true,
+    "date_posted": "2026-05-23",
+    "id": "bda8b046-3986-4f19-baf0-3fbf1bf3bc36",
+    "status": "skipped",
+    "skip_reason": "captcha detected"
+  },
+  {
+    "company": "Cubist Systematic Strategies",
+    "title": "Quantitative Developer Intern",
+    "locations": [
+      "New York, NY"
+    ],
+    "season": "Summer",
+    "sponsorship": "Other",
+    "url": "https://job-boards.greenhouse.io/embed/job_app?for=point72&jr_id=6a07069024dcb03739f1ec72&token=7297613002",
+    "ats": "greenhouse",
+    "auto_fillable": true,
+    "date_posted": "2026-05-23",
+    "id": "5bd58bec-b6a9-4cbf-9590-2c8ea6db2432",
+    "status": "skipped",
+    "skip_reason": "captcha detected"
+  },
+  {
+    "company": "Etched",
+    "title": "Supercomputing Intern",
+    "locations": [
+      "San Jose, CA"
+    ],
+    "season": "Summer",
+    "sponsorship": "Other",
+    "url": "https://jobs.ashbyhq.com/Etched/2d7039e2-190e-4039-b5a9-fff9efa7cc8e",
+    "ats": "ashby",
+    "auto_fillable": true,
+    "date_posted": "2026-05-22",
+    "id": "989cd06e-ff22-41f4-b288-6d5b206cbdda",
+    "status": "pending"
+  },
+  {
+    "company": "Etched",
+    "title": "Infrastructure Intern",
+    "locations": [
+      "San Jose, CA"
+    ],
+    "season": "Summer",
+    "sponsorship": "Other",
+    "url": "https://jobs.ashbyhq.com/Etched/80926a71-0a62-4bf8-a877-b6d96df279b7",
+    "ats": "ashby",
+    "auto_fillable": true,
+    "date_posted": "2026-05-22",
+    "id": "2665b32d-615f-4566-a246-2b66b60cf131",
+    "status": "pending"
+  },
+  {
+    "company": "Etched",
+    "title": "Firmware Intern",
+    "locations": [
+      "San Jose, CA"
+    ],
+    "season": "Summer",
+    "sponsorship": "Other",
+    "url": "https://jobs.ashbyhq.com/Etched/8134a9bf-9624-48dd-98be-0bf1c3cb1f55",
+    "ats": "ashby",
+    "auto_fillable": true,
+    "date_posted": "2026-05-22",
+    "id": "e9db6a0b-e67a-42f5-854e-8747171fbd0b",
+    "status": "pending"
+  },
+  {
+    "company": "Etched",
+    "title": "Inference Intern, Architecture",
+    "locations": [
+      "San Jose, CA"
+    ],
+    "season": "Summer",
+    "sponsorship": "Other",
+    "url": "https://jobs.ashbyhq.com/Etched/aa17bfa2-2922-4aa7-820d-76064f2551a8",
+    "ats": "ashby",
+    "auto_fillable": true,
+    "date_posted": "2026-05-22",
+    "id": "d000bb56-6954-4bb9-880b-8f16698360f7",
+    "status": "pending"
+  },
+  {
+    "company": "Podium",
+    "title": "Software Engineering Intern",
+    "locations": [
+      "Lehi, UT"
+    ],
+    "season": "Summer",
+    "sponsorship": "Other",
+    "url": "https://job-boards.greenhouse.io/podium81/jobs/7939921",
+    "ats": "greenhouse",
+    "auto_fillable": true,
+    "date_posted": "2026-05-19",
+    "id": "7be94a3e-c745-4858-ad04-050d0af7e0d2",
+    "status": "skipped",
+    "skip_reason": "captcha detected"
+  },
+  {
+    "company": "Zoox",
+    "title": "Platform Intelligence Intern",
+    "locations": [
+      "Foster City, CA"
+    ],
+    "season": "Summer",
+    "sponsorship": "Offers Sponsorship",
+    "url": "https://jobs.lever.co/zoox/22bece12-95a5-4ad7-a4e4-6c43178153d2",
+    "ats": "lever",
+    "auto_fillable": true,
+    "date_posted": "2026-05-12",
+    "id": "dc436321-255d-47c6-a34d-1082dec4ae93",
+    "status": "pending"
+  },
+  {
+    "company": "Apex Technology, Inc.",
+    "title": "Software Engineering Intern, Embedded Systems",
+    "locations": [
+      "Los Angeles"
+    ],
+    "season": "Summer",
+    "sponsorship": "Other",
+    "url": "https://jobs.ashbyhq.com/apex-technology-inc/5ec2dfa9-724d-4ce4-ab97-5067ec747f11",
+    "ats": "ashby",
+    "auto_fillable": true,
+    "date_posted": "2026-05-11",
+    "id": "26f88c07-a2f8-49b8-9a79-5a4c8c540aa5",
+    "status": "pending"
+  },
+  {
+    "company": "Veeam Software",
+    "title": "Software Engineering Intern, Platform, Security & AI",
+    "locations": [
+      "San Jose, CA"
+    ],
+    "season": "Summer",
+    "sponsorship": "Other",
+    "url": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/4857832101",
+    "ats": "greenhouse",
+    "auto_fillable": true,
+    "date_posted": "2026-05-09",
+    "id": "6e774273-b1d2-40b1-9be7-02f49e4aafd8",
+    "status": "skipped",
+    "skip_reason": "missing required fields: first name, last name, email, phone, resume"
+  },
+  {
+    "company": "Veeam Software",
+    "title": "Software Engineering Intern, Policy Engineering",
+    "locations": [
+      "San Jose, CA"
+    ],
+    "season": "Summer",
+    "sponsorship": "Other",
+    "url": "https://job-boards.eu.greenhouse.io/veeamsoftware/jobs/4857828101",
+    "ats": "greenhouse",
+    "auto_fillable": true,
+    "date_posted": "2026-05-09",
+    "id": "ac03b5ba-a4b7-46cb-9584-489169070127",
+    "status": "skipped",
+    "skip_reason": "missing required fields: first name, last name, email, phone, resume"
+  },
+  {
+    "company": "Homebase",
+    "title": "Forward Deployed Engineering Intern, AI-Native",
+    "locations": [
+      "Houston, TX",
+      "San Francisco, CA"
+    ],
+    "season": "Summer",
+    "sponsorship": "Other",
+    "url": "https://jobs.ashbyhq.com/homebase/a7ab59c0-786e-4675-b684-2ed19b240fb2",
+    "ats": "ashby",
+    "auto_fillable": true,
+    "date_posted": "2026-04-28",
+    "id": "54f1c8a5-bef7-404a-a9c7-87ce94f6f777",
+    "status": "pending"
+  },
+  {
+    "company": "Ether.fi",
+    "title": "GTM Engineer Intern",
+    "locations": [
+      "Cayman",
+      "Denver",
+      "New York"
+    ],
+    "season": "Summer",
+    "sponsorship": "Other",
+    "url": "https://jobs.ashbyhq.com/ether.fi/6dcb712c-8fe5-4725-ad6a-0e9771af22cb",
+    "ats": "ashby",
+    "auto_fillable": true,
+    "date_posted": "2026-04-23",
+    "id": "9f07a128-2de0-4118-ab14-8b39c835dfa4",
+    "status": "pending"
+  },
+  {
+    "company": "Poshmark",
+    "title": "Cloud Platform Engineer Intern, Growth",
+    "locations": [
+      "Redwood City, CA"
+    ],
+    "season": "Summer",
+    "sponsorship": "Does Not Offer Sponsorship",
+    "url": "https://jobs.ashbyhq.com/poshmark/062b84e6-1633-43ae-870b-83cb62893caa",
+    "ats": "ashby",
+    "auto_fillable": true,
+    "date_posted": "2026-04-20",
+    "id": "ba604553-3741-4561-a3c6-20275c29aee5",
+    "status": "pending"
+  }
+]

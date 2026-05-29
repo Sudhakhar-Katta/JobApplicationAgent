@@ -1,0 +1,21 @@
+{
+  "first_name": "",
+  "last_name": "",
+  "email": "",
+  "phone": "",
+  "location": "",
+  "linkedin": "",
+  "github": "",
+  "website": "",
+  "school": "",
+  "degree": "",
+  "major": "",
+  "grad_date": "",
+  "work_authorized": false,
+  "needs_sponsorship": false,
+  "gender": "Decline to self-identify",
+  "race": "Decline to self-identify",
+  "veteran": "Decline to self-identify",
+  "disability": "Decline to self-identify",
+  "resume_path": ""
+}
